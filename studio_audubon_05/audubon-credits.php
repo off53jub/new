@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function audubon_credit_default_order() {
-    return get_theme_mod( 'audubon_credit_order', 'asc' ) === 'desc' ? 'desc' : 'asc';
+    return get_theme_mod( 'audubon_credit_order', 'desc' ) === 'asc' ? 'asc' : 'desc';
 }
 
 add_action( 'customize_register', 'audubon_credit_customizer' );
 function audubon_credit_customizer( $wp_customize ) {
     $wp_customize->add_section( 'audubon_credits', array( 'title' => '出演履歴' ) );
     $wp_customize->add_setting( 'audubon_credit_order', array(
-        'default'           => 'asc',
+        'default'           => 'desc',
         'sanitize_callback' => 'audubon_sanitize_credit_order',
     ) );
     $wp_customize->add_control( 'audubon_credit_order', array(
@@ -31,11 +31,11 @@ function audubon_credit_customizer( $wp_customize ) {
         'description' => 'アクターページを開いたときの順番です。見る人はページのボタンで切り替えられます。',
         'section'     => 'audubon_credits',
         'type'        => 'radio',
-        'choices'     => array( 'asc' => '古い順', 'desc' => '新しい順' ),
+        'choices'     => array( 'desc' => '新しい順', 'asc' => '古い順' ),
     ) );
 }
 function audubon_sanitize_credit_order( $value ) {
-    return $value === 'desc' ? 'desc' : 'asc';
+    return $value === 'asc' ? 'asc' : 'desc';
 }
 
 /** 比較用に、タグを除き、全角の数字と空白を半角にそろえる。 */
@@ -180,7 +180,7 @@ function audubon_render_credit_sort_control() {
     $order = audubon_credit_default_order();
     ?>
     <div class="audubon-credit-sort" role="group" aria-label="出演履歴の並び替え" hidden>
-        <?php foreach ( array( 'asc' => '古い順', 'desc' => '新しい順' ) as $value => $label ) : ?>
+        <?php foreach ( array( 'desc' => '新しい順', 'asc' => '古い順' ) as $value => $label ) : ?>
             <button type="button" data-credit-order="<?php echo esc_attr( $value ); ?>" aria-pressed="<?php echo $order === $value ? 'true' : 'false'; ?>"><?php echo esc_html( $label ); ?></button>
         <?php endforeach; ?>
     </div>
