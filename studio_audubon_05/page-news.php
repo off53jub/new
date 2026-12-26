@@ -45,10 +45,9 @@ if ($the_query->have_posts()): while ($the_query->have_posts()): $the_query->the
 	          </p>
 	        </div>
 	        <?php endwhile;else: ?>
+	        <p><?php echo "お探しの記事、ページは見つかりませんでした。"; ?></p>
+	        <?php endif;?>
 	      </div>
-	      <p><?php echo "お探しの記事、ページは見つかりませんでした。"; ?></p>
-	      <?php endif;?>
-	    </div>
 	    <div class="pagination pagination-index">
 	      <?php
 if ($the_query->max_num_pages > 1) {
@@ -64,6 +63,7 @@ if ($the_query->max_num_pages > 1) {
 }
 wp_reset_postdata();
 ?>
+	    </div>
 	    </div>
 	  </article>
 	</div>

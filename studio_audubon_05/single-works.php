@@ -32,7 +32,7 @@ Template Post Type: post
           <h5><?php the_title();?></h5>
 
           <div class="single-date">
-            <time datetime="<?php echo get_the_date('y-m-d'); ?>">
+            <time datetime="<?php echo get_the_date('Y-m-d'); ?>">
               <p><?php echo get_the_date(); ?></p>
             </time>
           </div>

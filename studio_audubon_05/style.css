@@ -1,14 +1,11 @@
 	   /*  Theme Name: studio_audubon 05
 		Theme URL: https://studio-audubon.jp/
-		Description: theme for studio audubon (アクター絞り込み・出演実績構造化・問い合わせ動線・Pickup動的化・印刷PDF最適化 など)
+		Description: theme for studio audubon
 		Author: grid Inc.
-		Version: 1.0.0
+		Version: 1.1.0
 		License: GNU General Public License v2 or later License URI: LICENSE
 */
 
-   @import url(http://fonts.googleapis.com/earlyaccess/notosansjapanese.css);
-   @import url("https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap");
-   @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP&display=swap");
    /*sp*/
 
    @media (max-width: 767px) {}
@@ -153,7 +150,7 @@
 
    .global-navi ul {
      width: 100%;
-     font-family: ÃƒÂ¢Ã¢â€šÂ¬Ã‹Å“Noto Sans JPÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢, sans-serif;
+     font-family: "Noto Sans JP", sans-serif;
    }
 
    .global-navi ul li {
@@ -228,6 +225,7 @@
    }
 
    #fixed-header {
+     display: none; /* スクロールすると assets/js/theme.js が表示する */
      max-width: 1000px;
      margin: 0 auto;
      padding: 10px 10px;

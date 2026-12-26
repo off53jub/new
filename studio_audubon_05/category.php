@@ -47,5 +47,5 @@
 				</div>	
 			</div>
 	</article>
-	
+	</div>
 	<?php get_footer(); ?>

@@ -51,7 +51,7 @@ Template Post Type: actor
           <?php if (have_posts()): while (have_posts()): the_post();?>
             <article <?php post_class('single-post');?>>
               <!-- <div class="single-date">
-                <time datetime="<?php echo get_the_date('y-m-d'); ?>">
+                <time datetime="<?php echo get_the_date('Y-m-d'); ?>">
                   <p><?php echo get_the_date(); ?></p>
                 </time>
               </div> -->
@@ -158,7 +158,6 @@ Template Post Type: actor
     </div>
   </article>
 </div>
-<?php get_footer();?>
 <script>
   $(document).ready(function() {
     $('#myCarousel').carousel({
@@ -224,3 +223,4 @@ Template Post Type: actor
   });
 
 </script>
+<?php get_footer();?>

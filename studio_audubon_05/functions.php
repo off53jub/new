@@ -48,11 +48,6 @@ function my_pre_get_posts($query)
     if ($query->is_category()) {
         $query->set('posts_per_page', 12);
     }
-    if ($query->is_post_type_archive('news-list')) {
-        $query->set('posts_per_page', 10);
-        $query->set('order', 'ASC');
-        $query->set('orderby', 'date');
-    }
 }
 
 /* 固定ページのみ自動整形を無効 */
@@ -76,20 +71,8 @@ function wpautop_filter($content)
     return $content;
 }
 
-/* ページネーション */
+/* ---- 読み込むCSS/JS・https切り替え・SNSリンク ---- */
+require_once get_template_directory() . '/audubon-setup.php';
 
-/*Actor order*/
-function download_sort_order($query)
-{
-    if (is_admin() || !$query->is_main_query()) {
-        return;
-    }
-    if ($query->is_tax('download')) {
-        $query->set('orderby', 'menu_order');
-        $query->set('order', 'ASC');
-    }
-}
-add_action('pre_get_posts', 'download_sort_order');
-
-/* ---- Audubon機能拡張（メタボックス・スライダー・PDFダウンロード等） ---- */
+/* ---- Audubon機能拡張（メタボックス・スライダー等） ---- */
 require_once get_template_directory() . '/audubon-customizations.php';

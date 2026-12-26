@@ -19,6 +19,11 @@
     justify-content: center;
     transition: opacity 0.7s ease-out;
     overflow: hidden;
+    /* 通常はJSが2〜3秒で消す。JSが動かないときも5秒後に自動で消える */
+    animation: audubon-splash-auto-hide 0.7s ease-out 5s forwards;
+}
+@keyframes audubon-splash-auto-hide {
+    to { opacity: 0; visibility: hidden; }
 }
 .audubon-splash--hidden {
     opacity: 0;
@@ -299,7 +304,7 @@ body.audubon-splash-active {
 }
 
 /* =========================================================
- * 2. アクターページ「最新の出演 / プロフィールをPDFで保存」
+ * 2. アクターページ「最新の出演」
  * ========================================================= */
 
 .audubon-actor-links {
@@ -308,8 +313,7 @@ body.audubon-splash-active {
     gap: 16px;
     margin: 24px 0;
 }
-.audubon-actor-links__information,
-.audubon-actor-links__pdf {
+.audubon-actor-links__information {
     flex: 1 1 240px;
     display: flex;
     flex-direction: column;
@@ -325,15 +329,14 @@ body.audubon-splash-active {
     text-align: left;
     cursor: pointer;
 }
-.audubon-actor-links__information:hover,
-.audubon-actor-links__pdf:hover {
+.audubon-actor-links__information:hover {
     background: #f7f5ee;
     border-color: #b9a76a;
     text-decoration: none;
 }
 .audubon-actor-links__label {
     font-size: 0.78rem;
-    color: #b9a76a;
+    color: #6c5a2a;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -346,19 +349,10 @@ body.audubon-splash-active {
     font-size: 0.85rem;
     color: #666;
 }
-.audubon-actor-links__pdf {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-weight: 600;
-}
-.audubon-actor-links__icon { font-size: 1.2em; }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .audubon-actor-links { gap: 12px; }
-    .audubon-actor-links__information,
-    .audubon-actor-links__pdf {
+    .audubon-actor-links__information {
         min-height: 56px;
         padding: 14px 16px;
         font-size: 1rem;
@@ -392,23 +386,23 @@ body.audubon-splash-active {
     body.home .works-inner,
     body.page-template-default .works-inner,
     body:not(.home):not(.page-template-default) .works-area .works-inner {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 14px !important;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
     }
     body.home .works-inner > .image-wrapper,
     body.page-template-default .works-inner > .image-wrapper { grid-column: 1 / -1; }
     .home .works-list,
     .page-template-default .works-list,
     body:not(.home):not(.page-template-default) .works-area .works-list {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 100%;
+        max-width: 100%;
         margin: 0 !important;
-        float: none !important;
+        float: none;
     }
     /* 既存style.cssの `.works-image img { height: 220px }` を打ち消す */
     .works-area .works-list .works-image img {
-        height: 100% !important;
+        height: 100%;
     }
 }
 
@@ -425,14 +419,10 @@ body.audubon-splash-active {
         width: 100%;
     }
     .news-list p.news-date {
-        margin: 0 0 4px !important;
-        font-size: 0.85rem;
-        color: #666;
+        margin: 0 0 4px;
     }
     .news-list p.news-title {
         margin: 0 !important;
-        font-size: 0.95rem;
-        line-height: 1.5;
     }
 }
 
@@ -440,7 +430,7 @@ body.audubon-splash-active {
  * 5. タイポグラフィ（モバイル可読性）
  * ========================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     /* iOSのフォーム自動ズーム回避（最低16px）+ 日本語の行間を広めに */
     body {
         font-size: 16px;
@@ -468,11 +458,11 @@ body.audubon-splash-active {
  * 6. ヘッダーの高さ圧縮（モバイル）
  * ========================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     /* スマホヘッダー（ハンバーガー含む） */
     #smart-head {
-        padding: 6px 12px !important;
-        min-height: 0 !important;
+        padding: 6px 12px;
+        min-height: 0;
     }
     .smart-head-image,
     .smart-head-image a {
@@ -486,7 +476,7 @@ body.audubon-splash-active {
     /* スクロール時の固定ヘッダーはモバイルでは非表示にして本文領域を広く */
     #fixed-header,
     #fixed-inner {
-        display: none !important;
+        display: none;
     }
     /* PCヘッダーがスマホで見えるケースを防止 */
     header > .header-inner {
@@ -536,7 +526,7 @@ body.audubon-splash-active {
 }
 
 /* =========================================================
- * 8. 印刷スタイル（プロフィールをPDFで保存）
+ * 8. 印刷スタイル（ブラウザの「印刷」でプロフィールを出したとき）
  *    アクターページの内容だけを綺麗に出力
  * ========================================================= */
 
@@ -655,18 +645,12 @@ body.audubon-splash-active {
     }
     /* 既存style.css の .news-list { max-width:600px; margin:0 auto 10px } を上書き */
     body.home #news .news-list {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        max-width: none !important;
-        width: auto !important;
-    }
-    body.home #news .news-list p.news-title {
-        word-break: break-word;
-        overflow-wrap: anywhere;
+        margin-left: 0;
+        margin-right: 0;
+        max-width: none;
+        width: auto;
     }
 }
-
-/* （旧 セクション 10 アクター絞り込みフィルター / 12 お問い合わせCTA は削除しました） */
 
 /* =========================================================
  * 11. 構造化された出演実績（A-3）
@@ -699,7 +683,7 @@ body.audubon-splash-active {
 }
 .audubon-credits-display__item:last-child { border-bottom: 0; }
 .audubon-credits-display__year {
-    color: #999;
+    color: #666;
     font-variant-numeric: tabular-nums;
     flex: 0 0 auto;
     min-width: 50px;
@@ -835,7 +819,6 @@ body.audubon-splash-active {
     }
 
     /* 余計な要素を消す */
-    .audubon-actor-links__inquiry,
     .actor-image-wrapper.is-thumbs-only,
     .modal,
     .lightbox,
@@ -858,15 +841,14 @@ body.audubon-splash-active {
 }
 
 /* =========================================================
- * Information 3行構成（日付 / タイトル / 出演者）
+ * Information 2行構成（日付 / タイトル）
  *   - p.news-date    : 1行目（フリーテキスト日付）
  *   - p.news-title   : 2行目（記事URLへのリンク）
- *   - p.news-actors  : 3行目（出演アクターのリンク群）
+ *                      PCは1行、スマホは2行まで。超えた分は "..." で省略
  * ========================================================= */
 .news-list { display: block; }
 .news-list p.news-date,
-.news-list p.news-title,
-.news-list p.news-actors {
+.news-list p.news-title {
     display: block;
     float: none;
     width: auto;
@@ -875,7 +857,7 @@ body.audubon-splash-active {
 }
 .news-list p.news-date {
     font-size: 0.88rem;
-    color: #888;
+    color: #666;
     margin-bottom: 4px;
 }
 .news-list p.news-title {
@@ -883,24 +865,26 @@ body.audubon-splash-active {
     margin-bottom: 4px;
 }
 .news-list p.news-title a {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: top;
     color: #222;
     text-decoration: none;
     font-weight: 600;
 }
+@media (max-width: 767px) {
+    .news-list p.news-title a {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
 .news-list p.news-title a:hover { text-decoration: underline; }
-.news-list p.news-actors {
-    font-size: 0.85rem;
-    color: #555;
-}
-.news-list p.news-actors .news-actor-link {
-    color: #6c5a2a;
-    text-decoration: none;
-    border-bottom: 1px dotted #b9a76a;
-}
-.news-list p.news-actors .news-actor-link:hover {
-    color: #b9a76a;
-    border-bottom-color: #b9a76a;
-}
 .news-list { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #eee; }
 .news-list:last-child { border-bottom: 0; }
 
@@ -913,18 +897,18 @@ body.audubon-splash-active {
 @media (min-width: 768px) {
     body.page-template-default .works-inner,
     body.home .works-inner {
-        display: grid !important;
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 24px !important;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
     }
     body.page-template-default .works-inner > .image-wrapper,
     body.home .works-inner > .image-wrapper { grid-column: 1 / -1; }
     body.page-template-default .works-list,
     body.home .works-list {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 100%;
+        max-width: 100%;
         margin: 0 !important;
-        float: none !important;
+        float: none;
     }
     body.page-template-default .works-list:not(:last-child),
     body.home .works-list:not(:last-child) {
@@ -941,9 +925,9 @@ body.audubon-splash-active {
 /* Works タイトルが「...」で切れないように、複数行に折り返して全文表示 */
 .works-area .works-list .works-title,
 .works-area .works-list .works-title a {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
     word-break: break-word;
     overflow-wrap: anywhere;
     display: block;
@@ -957,23 +941,23 @@ body.audubon-splash-active {
 /* アクター一覧 (/actor/) のスマホ表示を2列グリッドに */
 @media (max-width: 767px) {
     .actors-inner ul {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 16px 12px !important;
-        justify-content: stretch !important;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 12px;
+        justify-content: stretch;
         padding: 0;
         margin: 0;
         list-style: none;
     }
     .actors-inner li {
-        width: 100% !important;
-        margin: 0 !important;
+        width: 100%;
+        margin: 0;
         list-style: none;
     }
     /* サムネ高さは固定の 275px をやめてA4比率に */
     .actors-inner .thumbnail {
         width: 100%;
-        height: auto !important;
+        height: auto;
         aspect-ratio: 210 / 297;
         overflow: hidden;
     }
@@ -990,20 +974,15 @@ body.audubon-splash-active {
     }
 }
 
-/* Information タイトル: 1行で表示し、線幅を超えたら "..." で省略 */
-.news-list p.news-title {
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    max-width: 100%;
+/* =========================================================
+ * 日本語フォント
+ *    Bootstrap が body に端末の標準フォントを指定しているため、ここで上書きする
+ * ========================================================= */
+body {
+    font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", YuGothic, sans-serif;
 }
-.news-list p.news-title a {
-    display: inline-block;
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: top;
+
+/* 縦向きのiPadでもロゴとメニューを1段に収める */
+@media (min-width: 768px) and (max-width: 819px) {
+    .global-navi ul li { padding-left: 13px; padding-right: 13px; }
 }

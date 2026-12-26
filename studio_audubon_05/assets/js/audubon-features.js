@@ -2,7 +2,6 @@
  * Studio Audubon - 機能拡張用JS
  * - トップページのスプラッシュ（ローディング画面）
  * - トップページの TOPICS スライダー（2列カード + ドット送り + 自動送り）
- * - 「プロフィールをPDFで保存」ボタン
  */
 (function () {
     'use strict';
@@ -264,14 +263,5 @@
 
         var pickups = document.querySelectorAll('.audubon-pickup');
         Array.prototype.forEach.call(pickups, initPickupMasonry);
-
-        // 「プロフィールをPDFで保存」ボタン → ブラウザの印刷機能を呼び出す
-        document.addEventListener('click', function (e) {
-            var trigger = e.target.closest && e.target.closest('[data-audubon-print="1"]');
-            if (trigger) {
-                e.preventDefault();
-                window.print();
-            }
-        });
     });
 })();

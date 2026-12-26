@@ -18,10 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-if ( ! defined( 'AUDUBON_FEATURES_VERSION' ) ) {
-    define( 'AUDUBON_FEATURES_VERSION', '1.0.0' );
-}
-
 /* =============================================================
  * 1. CSS / JS
  * ============================================================= */
@@ -44,13 +40,13 @@ function audubon_features_enqueue() {
         'audubon-features',
         $base . '/assets/css/audubon-features.css',
         array(),
-        AUDUBON_FEATURES_VERSION
+        audubon_asset_version( 'assets/css/audubon-features.css' )
     );
     wp_enqueue_script(
         'audubon-features',
         $base . '/assets/js/audubon-features.js',
         array(),
-        AUDUBON_FEATURES_VERSION,
+        audubon_asset_version( 'assets/js/audubon-features.js' ),
         true
     );
 }
@@ -61,7 +57,7 @@ function audubon_features_enqueue() {
 
 add_action( 'add_meta_boxes', 'audubon_register_meta_boxes' );
 function audubon_register_meta_boxes() {
-    add_meta_box( 'audubon_actor_meta', 'アクター追加情報（プロフィールPDF / 最新の出演）',
+    add_meta_box( 'audubon_actor_meta', 'アクター追加情報（最新の出演）',
         'audubon_render_actor_meta_box', 'actor', 'normal', 'high' );
 
     add_meta_box( 'audubon_news_meta', '表示日時（フリーテキスト）・出演アクター',
@@ -74,11 +70,8 @@ function audubon_register_meta_boxes() {
 function audubon_render_actor_meta_box( $post ) {
     wp_nonce_field( 'audubon_actor_meta', 'audubon_actor_meta_nonce' );
 
-    $latest_info_id = get_post_meta( $post->ID, '_audubon_latest_information_id', true );
-    $auto_latest    = get_post_meta( $post->ID, '_audubon_auto_latest_information', true );
-    if ( $auto_latest === '' ) {
-        $auto_latest = '1';
-    }
+    $latest_info_id = get_post_meta( $post->ID, '_audubon_pinned_information_id', true );
+    $auto_latest    = audubon_is_auto_latest_enabled( $post->ID ) ? '1' : '0';
 
     $news_items = get_posts( array(
         'post_type'      => 'news_list',
@@ -94,7 +87,7 @@ function audubon_render_actor_meta_box( $post ) {
         </label>
     </p>
     <p>
-        <label><strong>手動で出演ニュース記事を指定する場合</strong></label><br>
+        <label><strong>特定の記事に固定する場合</strong></label><br>
         <select name="audubon_latest_information_id" style="width:100%;max-width:480px;">
             <option value="">— 選択しない（自動）—</option>
             <?php foreach ( $news_items as $news ) : ?>
@@ -103,12 +96,7 @@ function audubon_render_actor_meta_box( $post ) {
                 </option>
             <?php endforeach; ?>
         </select>
-        <br><span class="description">「自動」がONの場合は、このアクターが紐付けられたニュース記事のうち最新のものが表示されます。手動指定があればそちらが優先されます。</span>
-    </p>
-    <hr>
-    <p style="color:#666;">
-        <strong>プロフィールPDF:</strong> アクターページに表示される「プロフィールをPDFで保存」ボタンは、ブラウザの印刷機能を使ってこのプロフィールページの内容をそのままPDF化するものです。<br>
-        手動でPDFを用意・アップロードする必要はありません。プロフィール本文を編集すれば、PDFの内容も自動で更新されます。
+        <br><span class="description">通常は「選択しない（自動）」のままにしてください。このアクターの名前がタイトルに入っているか、「出演アクター」に選ばれている Information のうち、いちばん新しい記事が表示されます（公演中止・お詫びのお知らせは除きます）。ここで記事を選ぶと、新しい記事が増えてもその記事のまま固定されます。</span>
     </p>
     <?php
 }
@@ -144,10 +132,10 @@ function audubon_render_news_meta_box( $post ) {
         この投稿の一覧・詳細で表示される日時テキストです。<strong>ここに入力した内容がそのまま表示されます</strong>。<br>空欄の場合は WordPress の投稿日にフォールバックします。
     </p>
     <p>
-        <label for="audubon_broadcast_sort"><strong>並び替え用の日付（任意）</strong></label><br>
+        <label for="audubon_broadcast_sort"><strong>放送・公演の日付（控え・任意）</strong></label><br>
         <input type="date" id="audubon_broadcast_sort" name="audubon_broadcast_sort"
                value="<?php echo esc_attr( $broadcast_sort ); ?>" style="max-width:240px;">
-        <span class="description">一覧での並び順を制御するための日付。空欄なら投稿日順で並びます。</span>
+        <span class="description">控え用の日付です。ここに入れても、一覧の順番は変わりません。一覧は投稿日の新しい順に並ぶので、順番を変えたいときは「公開日」を変更してください。</span>
     </p>
     <hr>
     <p>
@@ -272,10 +260,11 @@ function audubon_save_meta_boxes( $post_id, $post ) {
         && isset( $_POST['audubon_actor_meta_nonce'] )
         && wp_verify_nonce( $_POST['audubon_actor_meta_nonce'], 'audubon_actor_meta' ) ) {
 
-        update_post_meta( $post_id, '_audubon_latest_information_id',
+        update_post_meta( $post_id, '_audubon_pinned_information_id',
             isset( $_POST['audubon_latest_information_id'] ) ? absint( $_POST['audubon_latest_information_id'] ) : 0 );
         update_post_meta( $post_id, '_audubon_auto_latest_information',
             ! empty( $_POST['audubon_auto_latest_information'] ) ? '1' : '0' );
+        delete_post_meta( $post_id, '_audubon_latest_information_id' ); // 旧・手動指定の後始末
     }
 
     if ( $post->post_type === 'news_list'
@@ -328,45 +317,80 @@ function audubon_save_meta_boxes( $post_id, $post ) {
  * 3. テンプレートタグ
  * ============================================================= */
 
+/**
+ * 「最新の出演」の自動表示がONか。
+ * 以前の手動指定（_audubon_latest_information_id）が残っているアクターは、
+ * 自動がOFFで保存されていてもONとして扱う（表示が消えないようにするため）。
+ */
+function audubon_is_auto_latest_enabled( $actor_id ) {
+    return get_post_meta( $actor_id, '_audubon_auto_latest_information', true ) !== '0'
+        || (int) get_post_meta( $actor_id, '_audubon_latest_information_id', true ) > 0;
+}
+
+/**
+ * アクターの「最新の出演」にあたる Information 記事。
+ * 出演アクターに選ばれているか、タイトルに名前が入っている記事のうち、いちばん新しいもの。
+ * 編集画面で記事を固定しているときは、そちらを優先。
+ */
 function audubon_get_actor_latest_information( $actor_id = null ) {
     $actor_id = $actor_id ?: get_the_ID();
 
-    $manual_id = (int) get_post_meta( $actor_id, '_audubon_latest_information_id', true );
+    $manual_id = (int) get_post_meta( $actor_id, '_audubon_pinned_information_id', true );
     if ( $manual_id ) {
         $info = get_post( $manual_id );
         if ( $info && $info->post_status === 'publish' ) {
             return $info;
         }
     }
-    $auto = get_post_meta( $actor_id, '_audubon_auto_latest_information', true );
-    if ( $auto === '0' ) {
+    if ( ! audubon_is_auto_latest_enabled( $actor_id ) ) {
         return null;
     }
 
-    // 関連アクターメタを持つnews_listを対象。broadcast_sortがあるものは優先、無ければ投稿日順。
-    $query = new WP_Query( array(
-        'post_type'      => 'news_list',
-        'posts_per_page' => 1,
-        'post_status'    => 'publish',
-        'meta_query'     => array(
-            'relation' => 'AND',
-            array(
-                'key'     => '_audubon_related_actors',
-                'value'   => sprintf( ':"%d";', $actor_id ),
-                'compare' => 'LIKE',
-            ),
-            array(
-                'relation'     => 'OR',
-                'with_sort'    => array( 'key' => '_audubon_broadcast_sort', 'compare' => 'EXISTS' ),
-                'without_sort' => array( 'key' => '_audubon_broadcast_sort', 'compare' => 'NOT EXISTS' ),
-            ),
-        ),
-        'orderby'        => array(
-            'with_sort' => 'DESC',
-            'date'      => 'DESC',
-        ),
-    ) );
-    return $query->have_posts() ? $query->posts[0] : null;
+    $name = audubon_plain_text( preg_replace( '/【.*?】/u', '', get_the_title( $actor_id ) ) );
+    foreach ( audubon_get_news_index() as $news ) {
+        if ( in_array( (int) $actor_id, $news['actors'], true )
+            || ( $name !== '' && strpos( $news['title'], $name ) !== false ) ) {
+            return get_post( $news['id'] );
+        }
+    }
+    return null;
+}
+
+/** 空白（全角・半角）を取り除いた文字列。「白石 加代子」と「白石加代子」を同じ名前として扱うため。 */
+function audubon_plain_text( $text ) {
+    return preg_replace( '/[\s　]+/u', '', html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) );
+}
+
+/**
+ * 「最新の出演」を選ぶための Information 一覧（一覧ページと同じ投稿日の新しい順）。
+ * 公演中止やお詫びのお知らせは「出演」ではないので除く。
+ */
+function audubon_get_news_index() {
+    static $index = null;
+    if ( $index !== null ) {
+        return $index;
+    }
+    global $wpdb;
+    $rows = $wpdb->get_results(
+        "SELECT p.ID, p.post_title, m.meta_value
+         FROM {$wpdb->posts} p
+         LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_audubon_related_actors'
+         WHERE p.post_type = 'news_list' AND p.post_status = 'publish'
+         ORDER BY p.post_date DESC, p.ID DESC"
+    );
+    $index = array();
+    foreach ( $rows as $row ) {
+        if ( preg_match( '/お詫び|中止|訃報/u', $row->post_title ) ) {
+            continue;
+        }
+        $actors  = maybe_unserialize( $row->meta_value );
+        $index[] = array(
+            'id'     => (int) $row->ID,
+            'title'  => audubon_plain_text( $row->post_title ),
+            'actors' => is_array( $actors ) ? array_map( 'intval', $actors ) : array(),
+        );
+    }
+    return $index;
 }
 
 /**
@@ -388,10 +412,7 @@ function audubon_get_news_display_date( $post_id = null, $format = '' ) {
 }
 
 /**
- * アクター用「最新の出演」リンク + 「プロフィールをPDFで保存」ボタンのHTML出力。
- *
- * PDFはブラウザの印刷機能でこのプロフィールページの内容をそのままPDF化する形式です。
- * （手動でPDFをアップロードする必要はありません）
+ * アクター用「最新の出演」リンクのHTML出力。
  *
  * single-actor.php から呼び出します。
  */
@@ -414,7 +435,6 @@ function audubon_render_actor_links( $actor_id = null ) {
             </a>
         <?php endif; ?>
 
-        <?php /* PDF保存ボタンは廃止 */ ?>
     </div>
     <?php
 }
@@ -526,7 +546,7 @@ add_filter( 'manage_news_list_posts_columns', function ( $columns ) {
         $new[ $key ] = $label;
         if ( $key === 'title' ) {
             $new['audubon_broadcast_text'] = '放映日時';
-            $new['audubon_broadcast_sort'] = '並び替え用日付';
+            $new['audubon_broadcast_sort'] = '放送・公演の日付（控え）';
         }
     }
     return $new;
@@ -652,7 +672,7 @@ function audubon_render_credits_meta_box( $post ) {
     ?>
     <p style="color:#666;margin:0 0 10px;">
         媒体・作品名・役名・演出/監督・公開年・関連リンクを項目別に登録できます。<br>
-        絞り込み・出演ジャンル別表示に利用されます。
+        アクターページに、媒体ごとの出演実績として表示されます。
     </p>
     <table class="widefat audubon-credits" id="audubon-credits-table">
         <thead>
@@ -959,32 +979,6 @@ add_filter( 'the_content', function ( $html ) {
         return '<img loading="lazy"' . $m[1] . '>';
     }, $html );
 }, 99 );
-
-/**
- * ニュース記事に紐付くアクター名リンクを 1行で出力。
- *  _audubon_related_actors（出演アクターのID配列）を参照。
- *  Information の 3行構成（日付・タイトル・出演者）の3行目に使用。
- */
-function audubon_render_news_actors_links( $post_id = null ) {
-    $post_id = $post_id ?: get_the_ID();
-    $actor_ids = get_post_meta( $post_id, '_audubon_related_actors', true );
-    if ( ! is_array( $actor_ids ) || empty( $actor_ids ) ) {
-        return;
-    }
-    $links = array();
-    foreach ( $actor_ids as $actor_id ) {
-        $actor = get_post( (int) $actor_id );
-        if ( ! $actor || $actor->post_status !== 'publish' ) continue;
-        $links[] = sprintf(
-            '<a href="%s" class="news-actor-link">%s</a>',
-            esc_url( get_permalink( $actor ) ),
-            esc_html( get_the_title( $actor ) )
-        );
-    }
-    if ( empty( $links ) ) return;
-    echo '<p class="news-actors">' . implode( ' / ', $links ) . '</p>';
-}
-
 
 /**
  * ヘッダー（およびフッター）ナビゲーションの "News" メニュー項目を

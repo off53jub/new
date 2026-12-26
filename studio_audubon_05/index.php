@@ -128,7 +128,7 @@ if ($the_query->have_posts()): while ($the_query->have_posts()): $the_query->the
           <div class="works-text">
             <div class="works-text-inner">
               <p class="works-date"><time
-                  datetime="<?php echo get_the_date('y-m-d'); ?>"><?php echo get_the_date(); ?></time></p>
+                  datetime="<?php echo get_the_date('Y-m-d'); ?>"><?php echo get_the_date(); ?></time></p>
               <div class="works-cat"><?php the_category();?></div>
             </div>
             <p class="works-title"><a

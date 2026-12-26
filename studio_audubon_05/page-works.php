@@ -21,7 +21,7 @@
       <h2 class="section-title">Works</h2>
       <div class="works-inner">
         <div class="image-wrapper">
-          <img src="http://studio-audubon.gridrocks.com/wp/wp-content/uploads/2020/11/actor-work-thumbnail-01.jpg"
+          <img src="<?php echo get_template_directory_uri(); ?>/images/actor-work-thumbnail-01.jpg"
             alt="白石加代子の「百物語」バナー画像">
         </div>
         <?php
@@ -49,7 +49,7 @@ if ($the_query->have_posts()): while ($the_query->have_posts()): $the_query->the
           <div class="works-text">
             <div class="works-text-inner">
               <p class="works-date"><time
-                  datetime="<?php echo get_the_date('y-m-d'); ?>"><?php echo get_the_date(); ?></time></p>
+                  datetime="<?php echo get_the_date('Y-m-d'); ?>"><?php echo get_the_date(); ?></time></p>
               <div class="works-cat"><?php the_category();?></div>
             </div>
             <p class="works-title"><a
@@ -77,4 +77,5 @@ wp_reset_postdata();
       </div>
     </div>
   </article>
-  <?php get_footer();?>
+</div>
+<?php get_footer();?>
