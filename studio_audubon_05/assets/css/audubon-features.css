@@ -986,3 +986,35 @@ body {
 @media (min-width: 768px) and (max-width: 819px) {
     .global-navi ul li { padding-left: 13px; padding-right: 13px; }
 }
+
+/* =========================================================
+ * アクターページ 出演履歴の並び替えボタン
+ * ========================================================= */
+.audubon-credit-sort {
+    display: flex;
+    justify-content: flex-end;
+}
+.audubon-credit-sort[hidden] { display: none; }
+.audubon-credit-sort button {
+    min-width: 96px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #4B0000;
+    background: #fff;
+    color: #4B0000;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.audubon-credit-sort button + button { border-left: 0; }
+.audubon-credit-sort button[aria-pressed="true"] {
+    background: #4B0000;
+    color: #fff;
+}
+.audubon-credit-sort button:focus-visible {
+    outline: 2px solid #b9a76a;
+    outline-offset: 2px;
+}
+@media print {
+    .audubon-credit-sort { display: none; }
+}

@@ -120,16 +120,7 @@ Template Post Type: actor
               <?php endwhile; endif; ?>
             </div>
           </div>
-          <?php if( have_rows('more_details') ): while( have_rows('more_details') ): the_row(); ?>
-          <div class="col-xl-12 mt-3 mb-3">
-              <h4 class="actor-work-heading mt-3 mb-4"><?php echo get_sub_field('group_title')?></h4>
-              <ul class="list-group">
-              <?php if( have_rows('group_details') ): while( have_rows('group_details') ): the_row(); ?>
-                <li class="list-group-item"><?php echo get_sub_field('content'); ?></li>
-              <?php endwhile; endif; ?>
-              </ul>
-          </div>
-          <?php endwhile; endif; ?>
+          <?php audubon_render_actor_history(); ?>
 
           <?php if ( function_exists( 'audubon_render_actor_credits' ) ) : ?>
           <div class="col-xl-12 mt-3 mb-3">

@@ -74,5 +74,8 @@ function wpautop_filter($content)
 /* ---- 読み込むCSS/JS・https切り替え・SNSリンク ---- */
 require_once get_template_directory() . '/audubon-setup.php';
 
+/* ---- アクターページの出演履歴の並び替え ---- */
+require_once get_template_directory() . '/audubon-credits.php';
+
 /* ---- Audubon機能拡張（メタボックス・スライダー等） ---- */
 require_once get_template_directory() . '/audubon-customizations.php';
